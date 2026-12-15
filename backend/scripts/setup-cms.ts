@@ -1,12 +1,10 @@
 // Creates the CMS project, both models, and every field used by this app,
 // via the Integration API — the automated alternative to Step 1's console walkthrough.
 //
-// The Integration API has no way to set a Select field's option list, or a
-// Geometry Editor field's supported type. So every such field is created with
-// its type and key only, and this script prints which ones still need their
-// options or supported type filled in by hand on the CMS's Schema screen -
-// a Geometry Editor field with no supported type set shows a hard validation
-// error in the UI, not just a quietly-incomplete field.
+// The Integration API has no way to set a Select field's option list. So every
+// Select field is created with its type and key only, and this script prints
+// which ones still need their options filled in by hand on the CMS's Schema
+// screen.
 //
 // Usage:
 //   CMS_BASE_URL=https://api.cms.reearth.io/api \
@@ -25,7 +23,7 @@ type FieldType =
   | "textArea"
   | "select"
   | "date"
-  | "geometryEditor"
+  | "geometry"
   | "asset";
 
 type FieldDef = {
@@ -34,7 +32,6 @@ type FieldDef = {
   required: boolean;
   multiple?: boolean;
   options?: string[]; // documented for the printed follow-up list; the API can't set these
-  geometryType?: string; // same reason — the API can't set a Geometry Editor field's supported type
 };
 
 type ModelDef = {
@@ -60,9 +57,8 @@ const MODELS: ModelDef[] = [
       },
       {
         key: "location",
-        type: "geometryEditor",
+        type: "geometry",
         required: true,
-        geometryType: "Point",
       },
       {
         key: "current-condition",
@@ -88,9 +84,8 @@ const MODELS: ModelDef[] = [
       },
       {
         key: "location",
-        type: "geometryEditor",
+        type: "geometry",
         required: true,
-        geometryType: "Point",
       },
       { key: "inspection-date", type: "date", required: true },
       {
@@ -180,11 +175,6 @@ async function main() {
     field: string;
     options: string[];
   }[] = [];
-  const needsManualGeometry: {
-    model: string;
-    field: string;
-    geometryType: string;
-  }[] = [];
 
   for (const model of MODELS) {
     console.log(`\nCreating model "${model.name}" (${model.key})...`);
@@ -214,14 +204,6 @@ async function main() {
           options: field.options,
         });
       }
-
-      if (field.geometryType) {
-        needsManualGeometry.push({
-          model: model.name,
-          field: field.key,
-          geometryType: field.geometryType,
-        });
-      }
     }
   }
 
@@ -238,15 +220,6 @@ async function main() {
   );
   for (const item of needsManualOptions) {
     console.log(`  [${item.model}] ${item.field}: ${item.options.join(" / ")}`);
-  }
-
-  console.log(
-    "\nThe Integration API also can't set a Geometry Editor field's supported type.\n" +
-      'Without it, the field shows a validation error in the CMS UI ("Please select\n' +
-      'the Support Type!") — set these on the Schema screen before using the app:',
-  );
-  for (const item of needsManualGeometry) {
-    console.log(`  [${item.model}] ${item.field}: ${item.geometryType}`);
   }
 }
 

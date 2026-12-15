@@ -33,7 +33,7 @@ npm install
 CMS_WORKSPACE_ID=<your workspace id> CMS_INTEGRATION_TOKEN=<your integration token> npm run setup:cms
 ```
 
-The script prints the `CMS_PROJECT_ID`, `CMS_ASSETS_MODEL`, and `CMS_REPORTS_MODEL` values to put in your `.env`. The Integration API can't set a Select field's options or a Geometry Editor field's supported type, so the script also prints exactly which fields need those filled in by hand on the CMS's Schema screen afterward.
+The script prints the `CMS_PROJECT_ID`, `CMS_ASSETS_MODEL`, and `CMS_REPORTS_MODEL` values to put in your `.env`. The Integration API can't set a Select field's options, so the script also prints exactly which fields need their options filled in by hand on the CMS's Schema screen afterward.
 
 ### Backend
 
