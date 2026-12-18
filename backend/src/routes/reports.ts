@@ -149,9 +149,9 @@ reportsRouter.post("/", async (request, response) => {
       { key: "asset-type", type: "select", value: assetType },
       {
         key: "location",
-        type: "geometryEditor",
-        value:
-          typeof location === "string" ? location : JSON.stringify(location),
+        type: "geometry",
+        // A Geometry field accepts a GeoJSON object or the same as a JSON string.
+        value: location,
       },
       {
         key: "inspection-date",

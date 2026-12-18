@@ -77,14 +77,20 @@ assetsRouter.get("/", async (_request, response) => {
         item.fields.map((field) => [field.key, field.value]),
       );
 
-      if (typeof fields.location !== "string") {
-        return [];
-      }
-
       try {
-        const geometry = JSON.parse(fields.location);
+        // A Geometry field returns a GeoJSON object. A string is still parsed so
+        // that a project built with the deprecated Geometry Editor field works.
+        const geometry =
+          typeof fields.location === "string"
+            ? JSON.parse(fields.location)
+            : fields.location;
 
-        if (geometry.type !== "Point" || !Array.isArray(geometry.coordinates)) {
+        if (
+          !geometry ||
+          typeof geometry !== "object" ||
+          geometry.type !== "Point" ||
+          !Array.isArray(geometry.coordinates)
+        ) {
           return [];
         }
 
